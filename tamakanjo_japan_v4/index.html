@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10261f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="玉勘定ジャパン">
+<meta name="description" content="3・5・7・9番と個別ハンデを管理する、途中参加・退出できる2〜5人用ビリヤード得点アプリ">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<title>玉勘定～ジャパン～｜ビリヤード得点管理</title>
+<style>
+:root{--bg:#0b1915;--panel:#152921;--panel2:#1b352b;--border:#335044;--text:#f0f5ed;--muted:#aec0b4;--accent:#d9ef91;--accentText:#17261c;--good:#a8efb1;--bad:#ff9d99;--gold:#ffd787;--shadow:0 16px 48px rgba(0,0,0,.13);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);margin:0;line-height:1.5;min-width:310px}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.34;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button{-webkit-tap-highlight-color:transparent}
+body:before{content:"";position:fixed;inset:0 0 auto;height:340px;background:radial-gradient(ellipse 90% 65% at 55% 0%,#305a3d 0%,transparent 90%);pointer-events:none;z-index:-1}
+.app{max-width:780px;margin:0 auto;padding:19px 14px max(30px,env(safe-area-inset-bottom))}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 15px}.brandrow{display:flex;gap:10px;align-items:center}.brandicon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#daeaa0;color:#153225;font-size:21px;font-weight:900;box-shadow:var(--shadow)}h1{font-size:21px;line-height:1.2;letter-spacing:.045em;margin:0}h2{font-size:16px;margin:0;font-weight:800}h3{font-size:15px;margin:0}small,.muted{color:var(--muted)}.subline{font-size:11px;color:var(--muted);margin-top:3px}.pill{font-size:11px;color:var(--gold);border:1px solid #827448;border-radius:999px;padding:4px 9px;white-space:nowrap}.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#0e211a;padding:4px;gap:5px;border:1px solid var(--border);border-radius:14px;margin-bottom:14px}.tab{border:0;background:transparent;color:var(--muted);border-radius:10px;padding:11px 4px;font-size:13px;font-weight:750}.tab.active{background:#d9ef91;color:#213021}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:15px;margin:0 0 12px;box-shadow:var(--shadow)}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.subcopy{font-size:12px;color:var(--muted);margin:2px 0 0}.button{padding:9px 12px;border:1px solid #557365;background:#244337;border-radius:10px;color:var(--text);font-size:12px;font-weight:750}.button.danger{border-color:#9b5652;color:#ffd7d5;background:#4b2828}.button.ghost{background:transparent}.button.primary{background:var(--accent);color:var(--accentText);border-color:var(--accent)}.button.small{padding:7px 9px;font-size:11px}.button.narrow{padding:8px 10px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.group{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.playerpick{display:grid;grid-template-columns:repeat(var(--cnt),minmax(0,1fr));gap:7px}.playerbtn{padding:11px 4px;border-radius:12px;border:1px solid #446653;background:#244236;color:#e5f3e7;font-size:13px;font-weight:750;min-height:45px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.playerbtn.active{background:var(--accent);border-color:var(--accent);color:#1b3424}.caption{font-size:11px;color:var(--muted);margin:10px 0 0}
+.ball-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ballcard{border:1px solid #42624f;background:#193428;border-radius:14px;padding:11px}.balltop{display:flex;align-items:center;gap:9px;margin-bottom:11px;min-width:0}.ball{flex:0 0 auto;display:grid;place-items:center;border-radius:50%;height:38px;width:38px;background:var(--ball);color:#141a16;font-weight:950;font-size:20px;box-shadow:inset 0 0 0 4px #ffffffcc,0 2px 7px #0005}.ballname{font-size:12px;font-weight:750}.ballmeta{font-size:10px;color:var(--muted);line-height:1.35}.pocket-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pocket{border:1px solid #668572;background:#2d5140;color:var(--text);border-radius:10px;min-height:59px;padding:6px 1px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px}.pocket:not(:disabled):active{transform:scale(.98);background:#57765f}.pocket b{font-size:18px;line-height:1.2;color:#e7faad}.pocket span{font-size:10px;color:#d7e1d4}.pocket:disabled{background:#23352c}.pocket:disabled b{color:#7c9287}
+.scoregrid{display:grid;grid-template-columns:repeat(var(--cnt),minmax(0,1fr));gap:6px}.scoretile{background:var(--panel2);border:1px solid #42634e;border-radius:12px;padding:12px 3px;text-align:center;min-width:0}.scoretile .nm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d7e6d6}.scoretile .value{font-size:21px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.55}.value.positive{color:var(--good)}.value.negative{color:var(--bad)}.value.zero{color:#ecefdf}.pairs{display:grid;gap:7px}.pair{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#1a372b;padding:9px 11px;border-radius:10px;border:1px solid #395b49}.pair .versus{font-size:12px;color:#d8e8da}.pair .who{font-size:12px;font-weight:800;white-space:nowrap}.sep{height:1px;background:var(--border);margin:11px 0}.lead{font-size:12px;line-height:1.7;color:#d4e1d2}.notice{border:1px solid #5f6d42;background:#2e3d25;color:#f6ebc5;border-radius:10px;padding:9px 12px;font-size:12px;margin-bottom:12px}.empty{text-align:center;color:var(--muted);padding:20px 6px;font-size:13px}
+.namegrid{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:8px}label.field{font-size:11px;color:#c8dccf;font-weight:650;display:block}input.name{display:block;min-width:0;width:100%;background:#10251b;border:1px solid #547061;border-radius:9px;padding:10px;color:var(--text);font-size:15px;margin-top:4px}.hname{font-size:13px;font-weight:800;color:#e3f1da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hand-row{padding:10px 0;border-bottom:1px solid #334d3f}.hand-row:last-child{border-bottom:0}.hand-header{display:grid;grid-template-columns:minmax(72px,1fr) repeat(2,minmax(0,1.15fr));gap:5px;align-items:center;margin-bottom:6px}.hand-selects{display:grid;grid-template-columns:minmax(72px,1fr) repeat(2,minmax(0,1.15fr));gap:5px;align-items:center}.hand-selects select{width:100%;min-width:0;background:#244234;border:1px solid #567460;border-radius:8px;color:white;padding:9px 1px;font-size:12px}.note{font-size:12px;color:var(--muted);line-height:1.65}.history{display:grid;gap:7px}.histitem{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px;border:1px solid #365542;background:#193629;border-radius:11px}.histitem .ball{width:35px;height:35px;font-size:18px}.histmain{font-size:12px;min-width:0}.histmain strong{display:block;font-size:13px}.histmain .details{color:var(--muted);font-size:11px;line-height:1.6}.histpoints{font-weight:900;color:var(--accent);white-space:nowrap}.footer{font-size:11px;text-align:center;color:#91a89a;padding:4px 0 16px}.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(110px);z-index:20;background:#e3f4b4;color:#1a2b1e;padding:12px 16px;border-radius:11px;min-width:220px;max-width:min(92vw,400px);box-shadow:0 12px 35px #0007;text-align:center;font-size:13px;font-weight:800;opacity:0;transition:transform .2s,opacity .2s;pointer-events:none}.toast.show{transform:translateX(-50%) translateY(0);opacity:1}.introtag{display:inline-block;background:#385b42;color:#e0f1ce;font-size:10px;border-radius:6px;padding:2px 6px;margin-left:4px}.mutedline{font-size:11px;color:var(--muted);margin-top:8px}.help{display:grid;gap:5px;font-size:12px;color:#d2dfd0;margin-top:10px}.help b{color:var(--accent)}
+@media(min-width:650px){.app{padding-top:24px}.ball-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{padding:19px}.scoretile .value{font-size:28px}}@media(max-width:360px){.app{padding-left:9px;padding-right:9px}.panel{padding:11px}.pocket{min-height:52px}.scoretile .value{font-size:19px}.pill{display:none}}
+
+/* ジャパン版：ラウンド自動進行と途中参加・退出 */
+.head h1{font-size:clamp(17px,4.4vw,22px);letter-spacing:0}
+.rackpill{border:1px solid var(--gold);color:var(--gold);background:#3e4328;padding:6px 10px;font-weight:800;font-size:12px;border-radius:999px;white-space:nowrap}
+.ballcard.used{background:#17231e;border-color:#334138;opacity:.72}
+.ballcard.used .ball{filter:grayscale(1);opacity:.53}
+.ballcard.used .ballname,.ballcard.used .ballmeta{color:#9ca69f}
+.already{border:1px dashed #49554c;background:#26342c;border-radius:10px;display:grid;place-items:center;min-height:59px;font-size:12px;color:#b3beb5;font-weight:800}
+.ballcard.used .balltop{margin-bottom:11px}
+.memberlist{display:grid;gap:9px}
+.member-row{display:flex;align-items:end;gap:9px;background:#1c352b;padding:9px 11px;border-radius:12px;border:1px solid #385546}
+.member-field{flex:1;min-width:0}
+.member-row .button{min-width:67px;margin-bottom:1px}
+.scoretile.inactive{opacity:.69;background:#17281f}
+.scoregrid{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+.finishnotice{border-color:#66866c}
+@media(max-width:420px){.head .pill{display:none}.playerbtn{font-size:12px}.scoregrid{grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}}
+
+/* v3: ラックカウンターと即時修正 */
+.rack-counter{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 14px}
+.rack-counter-item{border-radius:14px;background:linear-gradient(145deg,#304c36,#243c2e);border:1px solid #7c8e58;padding:12px 13px;text-align:center;box-shadow:inset 0 1px 0 #ffffff18}
+.rack-counter-item span{display:block;font-size:12px;font-weight:850;color:#d4e7b6;letter-spacing:.015em}
+.rack-counter-item strong{display:block;font-size:clamp(27px,7vw,36px);font-weight:950;color:#f9e399;line-height:1.35;font-variant-numeric:tabular-nums}
+.rack-counter-item small{font-size:12px;font-weight:800;color:#e6ebcf;margin-left:3px}
+.quick-fix{display:flex;align-items:center;gap:7px;margin-top:13px;padding:10px;border-radius:12px;border:1px solid #657859;background:#213c2c}
+.quick-fix .quick-text{flex:1;min-width:0}.quick-fix strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.quick-label{color:#d9ef91;font-size:10px;font-weight:900;margin-bottom:2px}
+.quick-fix .button{white-space:nowrap;padding:8px 9px}
+.hist-right{display:flex;flex-direction:column;align-items:end;gap:6px}
+.hist-right .button{min-width:52px}
+.editing{overflow:hidden}
+.edit-overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:end;justify-content:center;background:#000c;padding:12px 10px max(12px,env(safe-area-inset-bottom))}
+.edit-dialog{width:100%;max-width:570px;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:#132b20;color:var(--text);border:1px solid #77936e;border-radius:20px;padding:17px;box-shadow:0 18px 65px #0009}
+.edit-head{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:13px}
+.edit-head h2{font-size:19px}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edit-field{display:block;color:#d4e4d1;font-size:12px;font-weight:750}
+.edit-field-wide{grid-column:span 2}
+.edit-field select{width:100%;margin-top:4px;background:#254534;color:white;border:1px solid #719078;border-radius:10px;padding:11px 9px;font-size:15px;min-height:45px}
+.edit-payments-head{display:flex;align-items:baseline;justify-content:space-between;gap:5px;margin:15px 0 7px}
+.edit-payments-head strong{font-size:14px}.edit-payments-head span{font-size:10px;color:var(--muted)}
+.edit-payments{display:grid;gap:7px}
+.edit-pay-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;background:#203c2e;border:1px solid #496a53;border-radius:9px;padding:6px 12px}
+.edit-pay-row span:first-child{flex:1}
+.edit-pay-row input{width:78px;min-width:0;text-align:center;background:#0d2118;border:1px solid #829985;border-radius:9px;color:#f1f7eb;padding:7px;font-size:18px;font-weight:850}
+.edit-total{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:11px;background:#2b402b;border:1px solid #75874b;border-radius:12px}
+.edit-total span{font-size:12px;color:#e3efcf}.edit-total strong{font-size:22px;color:#f7e89c}
+.edit-note{font-size:11px;color:#c1d1c5;line-height:1.65;margin:10px 0}
+.edit-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.edit-actions .button.primary{flex:1;font-size:14px;min-height:44px}
+@media(min-width:650px){.edit-overlay{align-items:center}}
+@media(max-width:370px){.quick-fix{flex-wrap:wrap}.quick-fix .quick-text{flex-basis:100%}.edit-payments-head span{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="head">
+  <div class="brandrow"><div class="brandicon">⑨</div><div><h1>玉勘定～ジャパン～</h1><div class="subline">3・5・7・9番 / 個別ハンデ得点管理</div></div></div>
+  <div class="pill">2〜5人に対応</div>
+ </header>
+ <nav id="tabs" class="tabs" aria-label="画面を切り替える"></nav>
+ <main id="main"></main>
+ <footer class="footer">得点データはこの端末のブラウザ内に自動保存されます</footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="edit-layer"></div>
+<script>
+(function () {
+  'use strict';
+  const KEY = 'tamakannjou-japan-v2';
+  const OLD_KEY = 'tamakannjou-v1';
+  const BALLS = ['3', '5', '7', '9'];
+  const initial = () => ({
+    version: 2,
+    players: [
+      { id: 'p1', name: '自分', active: true },
+      { id: 'p2', name: 'A君', active: true },
+      { id: 'p3', name: 'B君', active: true }
+    ],
+    nextPlayerId: 4,
+    selected: 'p1', tab: 'score',
+    handicap: {
+      p2: { p1: { '7': 'double' } },
+      p3: { p1: { '3': 'double', '7': 'double' }, p2: { '7': 'double' } }
+    },
+    round: 1, view: 'all', events: [], nextId: 1, ended: false
+  });
+  let state = initial();
+  let editDraft = null; // 操作中の修正内容は保存ボタンを押すまで反映しない
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved && saved.version === 2 && Array.isArray(saved.players) && Array.isArray(saved.events)) {
+        state = saved;
+        return;
+      }
+      // 以前の試作版からデータを引き継ぐ。以前のファイルを消すことはない。
+      const old = JSON.parse(localStorage.getItem(OLD_KEY));
+      if (old && old.version === 1 && Array.isArray(old.players) && Array.isArray(old.events)) {
+        state = {
+          ...initial(),
+          ...old,
+          version: 2,
+          players: old.players.map(p => ({ ...p, active: true })),
+          nextPlayerId: Math.max(0, ...old.players.map(p => Number(String(p.id).replace(/^p/, '')) || 0)) + 1,
+          ended: false
+        };
+        if (old.events.some(e => e.round === state.round && e.ball === '9')) state.round += 1;
+      }
+    } catch (err) { state = initial(); }
+  }
+  load();
+  if (!Number.isInteger(state.nextPlayerId)) state.nextPlayerId = 6;
+  if (!Number.isInteger(state.round) || state.round < 1) state.round = 1;
+  if (!state.handicap) state.handicap = {};
+  state.players.forEach(p => { if (p.active === undefined) p.active = true; });
+  const activePlayers = () => state.players.filter(p => p.active);
+  const findPlayer = id => state.players.find(p => p.id === id);
+  const nameOf = id => findPlayer(id)?.name || '不明';
+  const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const fmt = n => n > 0 ? '+' + n : String(n);
+  const handicapMode = (scorer, payer, ball) => state.handicap?.[scorer]?.[payer]?.[ball] || 'none';
+  const usedBalls = () => new Set(state.events.filter(e => e.round === state.round).map(e => e.ball));
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { /* private browsing */ } }
+  let toastTimer;
+  function toast(message) {
+    const el = document.getElementById('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function paymentsWithParticipants(scorer, ball, pocket, participantIds, handicapTable) {
+    return participantIds.filter(id => id !== scorer).map(id => {
+      let points = 0;
+      if (ball === '5') points = pocket === 'side' ? 2 : 1;
+      else if (ball === '9') points = pocket === 'side' ? 4 : 2;
+      else {
+        const mode = handicapTable?.[scorer]?.[id]?.[ball] || 'none';
+        points = mode === 'none' ? 0 : (mode === 'double' && pocket === 'side' ? 2 : 1);
+      }
+      return { from: id, to: scorer, points };
+    }).filter(p => p.points > 0);
+  }
+  function paymentsFor(scorer, ball, pocket) {
+    return paymentsWithParticipants(scorer, ball, pocket, activePlayers().map(p => p.id), state.handicap);
+  }
+  const visibleEvents = () => state.view === 'round' ? state.events.filter(e => e.round === state.round) : state.events;
+  function netFor(events) {
+    const nets = Object.fromEntries(state.players.map(p => [p.id, 0]));
+    for (const e of events) for (const p of e.payments) {
+      if (nets[p.to] !== undefined) nets[p.to] += p.points;
+      if (nets[p.from] !== undefined) nets[p.from] -= p.points;
+    }
+    return nets;
+  }
+  function pairNet(events, a, b) {
+    let result = 0;
+    for (const e of events) for (const p of e.payments) {
+      if (p.to === a && p.from === b) result += p.points;
+      if (p.to === b && p.from === a) result -= p.points;
+    }
+    return result;
+  }
+  const ballColors = { '3': '#ed8587', '5': '#f19b5b', '7': '#d3b582', '9': '#f5d66d' };
+  const ballHtml = b => `<div class="ball" style="--ball:${ballColors[b]}">${b}</div>`;
+  function renderTabs() {
+    const tabs = [['score', '● 得点入力'], ['settings', '⚙ 設定'], ['history', '▤ 履歴']];
+    document.getElementById('tabs').innerHTML = tabs.map(([id, label]) =>
+      `<button class="tab ${state.tab === id ? 'active' : ''}" data-action="tab" data-value="${id}" aria-current="${state.tab === id ? 'page' : 'false'}">${label}</button>`).join('');
+  }
+  function scoreTab() {
+    const active = activePlayers();
+    // 収支の計算自体は全履歴を使用し、表示だけ参加中の人に限定する。
+    // これにより退出前の債権・債務を消さず、再参加時にも元の収支が戻る。
+    const nets = netFor(visibleEvents());
+    const used = usedBalls();
+    const pairs = [];
+    for (let i = 0; i < active.length; i++) for (let j = i + 1; j < active.length; j++) {
+      const a = active[i], b = active[j];
+      pairs.push([a, b, pairNet(visibleEvents(), a.id, b.id)]);
+    }
+    const locked = state.ended || active.length < 2;
+    const latest = state.events[state.events.length - 1];
+    return `
+      ${state.ended ? '<div class="notice finishnotice">対戦終了済み。収支と履歴はそのまま残っています。</div>' : ''}
+      <section class="panel">
+        <div class="sectionhead">
+          <div><h2>① 入れた人を選ぶ</h2><p class="subcopy">参加者は途中で増減できます（設定から）</p></div>
+          <div class="rackpill">第${state.round}ラック</div>
+        </div>
+        <div class="playerpick" style="--cnt:${active.length || 1}">${active.length ? active.map(p =>
+          `<button class="playerbtn ${p.id === state.selected ? 'active' : ''}" data-action="select" data-id="${p.id}">${esc(p.name)}</button>`).join('') : '<span class="muted">参加者がいません</span>'}</div>
+        <p class="caption">${state.ended ? '終了状態です。再開すると入力できます。' : active.length < 2 ? '参加者が2人以上になると得点を記録できます。' : `現在 ${active.length} 人参加中。9番を記録すると自動で次のラックへ進みます。`}</p>
+      </section>
+      <section class="panel">
+        <div class="sectionhead"><div><h2>② 球とポケットをタップ</h2><p class="subcopy">記録した球はグレーに。9番で自動リセット</p></div></div>
+        <div class="ball-grid">
+          ${BALLS.map(ball => {
+            const done = used.has(ball);
+            const corner = paymentsFor(state.selected, ball, 'corner');
+            const side = paymentsFor(state.selected, ball, 'side');
+            const sum = list => list.reduce((acc, p) => acc + p.points, 0);
+            const opts = [['corner', 'コーナー', corner], ['side', 'サイド', side]];
+            return `<div class="ballcard ${done ? 'used' : ''}">
+              <div class="balltop">${ballHtml(ball)}<div><div class="ballname">${ball}番 ${done ? '✓' : ''}</div><div class="ballmeta">${ball === '5' || ball === '9' ? '全員共通' : 'ハンデ対象'}</div></div></div>
+              ${done ? '<div class="already" aria-label="ポケット済み">✓ ポケット済み</div>' :
+              `<div class="pocket-buttons">${opts.map(([pocket, label, list]) => `<button class="pocket" data-action="score" data-ball="${ball}" data-pocket="${pocket}" ${locked ? 'disabled' : ''} aria-label="${ball}番を${label}に入れた"><span>${label}</span><b>${sum(list) ? '+' + sum(list) + '点' : '0点'}</b>${list.length ? '' : '<span>記録のみ</span>'}</button>`).join('')}</div>`}
+            </div>`;
+          }).join('')}
+        </div>
+        <p class="caption">ハンデ対象で点数が入らない球も「0点（記録のみ）」としてタップ。入れた球は誰が入れた場合もラック内で一度だけ記録されます。</p>
+        ${latest ? `<div class="quick-fix"><div class="quick-text"><div class="quick-label">直前の入力</div><strong>第${latest.round}ラック・${esc(nameOf(latest.scorerId))}／${latest.ball}番・${latest.pocket === 'side' ? 'サイド' : 'コーナー'}</strong></div><button class="button primary" data-action="edit" data-id="${latest.id}">✎ 修正</button><button class="button" data-action="undo" ${state.ended ? 'disabled' : ''}>↶ 戻す</button></div>` : ''}
+      </section>
+      <section class="panel">
+        <div class="sectionhead"><div><h2>③ 現在の収支</h2><p class="subcopy">途中退出した人の収支も残ります</p></div>
+          <div class="group"><button class="button small ${state.view === 'all' ? 'primary' : ''}" data-action="view" data-value="all">累計</button><button class="button small ${state.view === 'round' ? 'primary' : ''}" data-action="view" data-value="round">今ラック</button></div>
+        </div>
+        <div class="rack-counter" aria-label="現在第${state.round}ラック、累計${state.events.filter(e => e.ball === '9').length}ラック完了"><div class="rack-counter-item"><span>現在のラック</span><strong>第${state.round}<small>ラック</small></strong></div><div class="rack-counter-item"><span>累計・完了ラック数</span><strong>${state.events.filter(e => e.ball === '9').length}<small>ラック</small></strong></div></div>
+        <div class="scoregrid" style="--cnt:${Math.min(active.length, 5)}">${active.length ? active.map(p => `<div class="scoretile"><div class="nm">${esc(p.name)}</div><div class="value ${nets[p.id] > 0 ? 'positive' : nets[p.id] < 0 ? 'negative' : 'zero'}">${fmt(nets[p.id])}</div></div>`).join('') : '<div class="empty">参加中の人がいません</div>'}</div>
+        <div class="sep"></div>
+        <div class="sectionhead"><h3>個別の勝ち負け</h3><span class="subcopy">全${pairs.length}組</span></div>
+        <div class="pairs">${pairs.length ? pairs.map(([a, b, net]) => `<div class="pair"><span class="versus">${esc(a.name)} × ${esc(b.name)}</span><span class="who ${net ? '' : 'muted'}">${net === 0 ? '±0点' : `${esc(net > 0 ? a.name : b.name)}が ${Math.abs(net)}点 勝ち`}</span></div>`).join('') : '<div class="empty">まだ対戦結果がありません。</div>'}</div>
+      </section>
+      <section class="panel">
+        <div class="sectionhead"><div><h2>対戦管理</h2><p class="subcopy">${state.round}ラック目・全${state.events.length}球の記録</p></div></div>
+        <div class="group">
+          ${state.ended ? `<button class="button primary" data-action="resume">対戦を再開する</button><button class="button" data-action="new-session">新しい対戦を開始</button>` : `<button class="button danger" data-action="finish">対戦を終了する</button>`}
+          <button class="button" data-action="undo" ${state.ended || !latest ? 'disabled' : ''}>最後の球を取り消す</button>
+        </div>
+        <p class="caption">得点は9番を入れるたびに引き継がれ、対戦終了まで積算します。終了しても収支は消えません。</p>
+      </section>
+    `;
+  }
+  function settingsTab() {
+    const ps = state.players;
+    const active = activePlayers();
+    const scorer = findPlayer(state.selected) || active[0];
+    return `
+      <section class="panel">
+        <div class="sectionhead"><div><h2>参加メンバー</h2><p class="subcopy">同時参加は2〜5人・途中参加と退出に対応</p></div><strong>${active.length}人参加中</strong></div>
+        <div class="memberlist">${ps.map(p => `<div class="member-row">
+          <label class="field member-field">${p.active ? '参加中' : '退出中'}<input class="name" data-player-id="${p.id}" value="${esc(p.name)}" maxlength="12" aria-label="${esc(p.name)}の名前" ${state.ended ? 'disabled' : ''}></label>
+          <button class="button ${p.active ? 'danger' : 'primary'}" data-action="toggle-player" data-id="${p.id}" ${state.ended || (!p.active && active.length >= 5) ? 'disabled' : ''}>${p.active ? '退出' : '再参加'}</button>
+        </div>`).join('')}</div>
+        <div class="group" style="margin-top:12px"><button class="button primary" data-action="add-player" ${state.ended || active.length >= 5 ? 'disabled' : ''}>＋ 新しい参加者を追加</button></div>
+        <p class="caption">途中で増減しても過去の点数は消えません。退出中は新しい得点のやり取りに加わらず、再参加すると以後の得点に加わります。ハンデは相手ごとに設定してください。</p>
+        ${active.length < 2 && !state.ended ? '<div class="notice">2人以上の参加で得点入力ができます。</div>' : ''}
+      </section>
+      <section class="panel">
+        <div class="sectionhead"><div><h2>3番・7番の個別ハンデ</h2><p class="subcopy">5番・9番は現在参加している全員に共通</p></div></div>
+        <p class="note">得点する人を選び、誰から何点もらえるか設定します。</p>
+        <div class="playerpick" style="--cnt:${active.length || 1};margin:10px 0">${active.map(p => `<button class="playerbtn ${p.id === scorer?.id ? 'active' : ''}" data-action="select" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>
+        ${scorer ? `<div class="hand-header"><span class="muted" style="font-size:11px">誰から取れる？</span><span class="muted" style="font-size:11px;text-align:center">3番</span><span class="muted" style="font-size:11px;text-align:center">7番</span></div>
+          ${active.filter(p => p.id !== scorer.id).map(p => `<div class="hand-selects hand-row"><span class="hname">${esc(p.name)}から</span>${['3', '7'].map(ball => `<select data-hscorer="${scorer.id}" data-hpayer="${p.id}" data-hball="${ball}" aria-label="${esc(scorer.name)}が${esc(p.name)}から${ball}番でもらうハンデ" ${state.ended ? 'disabled' : ''}>${[['none','なし'],['single','シングル'],['double','ダブル']].map(([v, label]) => `<option value="${v}" ${handicapMode(scorer.id, p.id, ball) === v ? 'selected' : ''}>${label}</option>`).join('')}</select>`).join('')}</div>`).join('')}` : '<div class="empty">参加者を追加してください。</div>'}
+        <div class="help"><div><b>なし</b>：得点しない</div><div><b>シングル</b>：コーナー1点／サイド1点</div><div><b>ダブル</b>：コーナー1点／サイド2点</div></div>
+        <p class="caption">ハンデの変更は変更後の得点に適用。以前の記録には影響しません。初期設定はご相談の3人の例です。</p>
+      </section>
+      <section class="panel"><h2>共通ルール</h2><div class="help"><div>5番：コーナー1点／サイド2点（参加中の他の全員から）</div><div>9番：コーナー2点／サイド4点（参加中の他の全員から）</div><div>9番を入れたら自動で次のラックに進み、3・5・7・9番が再び選べます。</div></div></section>
+    `;
+  }
+  function historyTab() {
+    const records = state.events.slice().reverse();
+    return `<section class="panel">
+      <div class="sectionhead"><div><h2>得点履歴</h2><p class="subcopy">全${state.events.length}球の記録（0点の球も含む）</p></div><div class="group"><button class="button small" data-action="export">CSV保存</button><button class="button small danger" data-action="reset">得点全消去</button></div></div>
+      <div class="history">${records.length ? records.map(e => {
+        const total = e.payments.reduce((sum, p) => sum + p.points, 0);
+        return `<div class="histitem">${ballHtml(e.ball)}<div class="histmain"><strong>第${e.round}ラック：${esc(nameOf(e.scorerId))}／${e.pocket === 'side' ? 'サイド' : 'コーナー'}</strong><div class="details">${e.payments.length ? e.payments.map(p => `${esc(nameOf(p.from))}から${p.points}点`).join('、') : '0点・ポケットのみ'}</div></div><div class="hist-right"><div class="histpoints">+${total}</div><button class="button small primary" data-action="edit" data-id="${e.id}">修正</button></div></div>`;
+      }).join('') : '<div class="empty">球をポケットすると記録されます。</div>'}</div>
+    </section><section class="panel"><h2>記録の訂正</h2><p class="note">各履歴の「修正」から、入れた人・球・ポケット・相手別点数を変更できます。修正後は収支とラック数を自動計算します。最後の球だけ取り消すこともできます。</p><button class="button" data-action="undo" ${state.ended || !state.events.length ? 'disabled' : ''}>最後の球を取り消す</button></section>`;
+  }
+  function render() {
+    if (!activePlayers().some(p => p.id === state.selected)) state.selected = activePlayers()[0]?.id || '';
+    renderTabs();
+    document.getElementById('main').innerHTML = state.tab === 'score' ? scoreTab() : state.tab === 'settings' ? settingsTab() : historyTab();
+    document.getElementById('edit-layer').innerHTML = editDraft ? editDialog() : '';
+    document.body.classList.toggle('editing', Boolean(editDraft));
+    save();
+  }
+  function addPlayer() {
+    if (state.ended || activePlayers().length >= 5) return;
+    const id = 'p' + (state.nextPlayerId++);
+    const nth = state.players.length + 1;
+    state.players.push({ id, name: nth <= 5 ? ['','自分','A君','B君','C君','D君'][nth] : '参加者' + nth, active: true });
+    state.selected = id;
+    render();
+    toast('参加者を追加しました。3・7番のハンデをご確認ください');
+  }
+  function togglePlayer(id) {
+    const p = findPlayer(id);
+    if (!p || state.ended || (!p.active && activePlayers().length >= 5)) return;
+    p.active = !p.active;
+    if (!p.active && state.selected === id) state.selected = activePlayers()[0]?.id || '';
+    render();
+    toast(`${p.name}が${p.active ? '再参加' : '退出'}しました（点数は保持）`);
+  }
+  function recordScore(ball, pocket) {
+    if (state.ended || activePlayers().length < 2 || usedBalls().has(ball) || !BALLS.includes(ball) || !['corner','side'].includes(pocket)) return;
+    if (!findPlayer(state.selected)?.active) return;
+    const payments = paymentsFor(state.selected, ball, pocket);
+    const total = payments.reduce((sum, p) => sum + p.points, 0);
+    const scorer = nameOf(state.selected);
+    const current = state.round;
+    state.events.push({ id: state.nextId++, round: current, at: new Date().toISOString(), scorerId: state.selected, ball, pocket, payments,
+      participants: activePlayers().map(p => p.id), handicapAtPlay: JSON.parse(JSON.stringify(state.handicap)) });
+    if (ball === '9') state.round = current + 1;
+    render();
+    toast(ball === '9' ? `${scorer}：${total ? '+' + total + '点' : '得点なし'}。第${state.round}ラックへ！` : `${scorer}：${ball}番を記録（${total ? '+' + total + '点' : '0点'}）`);
+  }
+  function undo() {
+    if (state.ended || !state.events.length) return;
+    const removed = state.events.pop();
+    state.round = 1 + state.events.filter(e => e.ball === '9').length;
+    render();
+    toast(`第${removed.round}ラックの${removed.ball}番を取り消しました`);
+  }
+  // 各履歴を直接修正する。古い履歴の点数は、初期表示では元データのまま保持する。
+  function editParticipants(e) {
+    const ids = e.participants?.length ? e.participants : [e.scorerId, ...e.payments.map(p => p.from), ...activePlayers().map(p => p.id)];
+    return [...new Set(ids)].filter(id => Boolean(findPlayer(id)));
+  }
+  function openEdit(id) {
+    const e = state.events.find(x => x.id === id);
+    if (!e) return;
+    const participants = editParticipants(e);
+    const points = {};
+    participants.forEach(pid => { if (pid !== e.scorerId) points[pid] = e.payments.find(p => p.from === pid)?.points ?? 0; });
+    editDraft = { id, scorerId: e.scorerId, ball: e.ball, pocket: e.pocket, participants,
+      handicapAtPlay: e.handicapAtPlay || null, points, legacy: Boolean(e.legacy) || !e.participants?.length };
+    render();
+    document.getElementById('edit-layer').querySelector('select')?.focus({ preventScroll: true });
+  }
+  function editAutoPoints() {
+    if (!editDraft) return;
+    const payers = paymentsWithParticipants(editDraft.scorerId, editDraft.ball, editDraft.pocket,
+      editDraft.participants, editDraft.handicapAtPlay || state.handicap);
+    editDraft.points = Object.fromEntries(editDraft.participants.filter(id => id !== editDraft.scorerId)
+      .map(id => [id, payers.find(p => p.from === id)?.points || 0]));
+  }
+  function editDialog() {
+    if (!editDraft) return '';
+    const d = editDraft;
+    const total = Object.values(d.points).reduce((a, b) => a + Number(b || 0), 0);
+    const options = (arr, sel) => arr.map(([v, t]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(t)}</option>`).join('');
+    return `<div class="edit-overlay"><section class="edit-dialog" role="dialog" aria-modal="true" aria-label="得点の修正">
+      <div class="edit-head"><div><h2>得点を修正</h2><p class="subcopy">修正前の得点は保存するまで変わりません</p></div><button class="button" data-action="edit-cancel" aria-label="修正を閉じる">✕</button></div>
+      <div class="edit-grid">
+        <label class="edit-field">入れた人<select data-edit-field="scorerId">${options(d.participants.map(id => [id, nameOf(id)]), d.scorerId)}</select></label>
+        <label class="edit-field">球<select data-edit-field="ball">${options(BALLS.map(b => [b, `${b}番`]), d.ball)}</select></label>
+        <label class="edit-field edit-field-wide">ポケット<select data-edit-field="pocket">${options([['corner','コーナー（角）'],['side','サイド（横）']], d.pocket)}</select></label>
+      </div>
+      <div class="edit-payments-head"><strong>誰から何点もらった？</strong><span>数字を直接変更できます</span></div>
+      <div class="edit-payments">${d.participants.filter(id => id !== d.scorerId).map(id => `<label class="edit-pay-row"><span>${esc(nameOf(id))} から</span><input type="number" min="0" max="99" step="1" inputmode="numeric" data-edit-payer="${id}" value="${Number(d.points[id] || 0)}" aria-label="${esc(nameOf(id))}からもらう点数"/><span>点</span></label>`).join('')}</div>
+      <div class="edit-total"><span>修正後の獲得点数</span><strong>+${total}点</strong></div>
+      ${d.legacy ? '<p class="edit-note">※以前の形式の記録です。球・人・ポケットを変更すると、現在のハンデ設定で点数を再計算します。相手別の点数を確認・調整してください。</p>' : '<p class="edit-note">球・人・ポケットを変更すると、記録当時のハンデをもとに自動計算します。必要なら点数を直接修正できます。</p>'}
+      <div class="edit-actions"><button class="button primary" data-action="edit-save">✓ 修正を保存</button><button class="button" data-action="edit-cancel">キャンセル</button><button class="button danger" data-action="edit-delete">この記録を削除</button></div>
+    </section></div>`;
+  }
+  function normalizedRounds(events) {
+    let rack = 1;
+    const used = new Set();
+    const result = [];
+    for (const e of events) {
+      if (used.has(e.ball)) return { error: `第${rack}ラックに${e.ball}番の記録が重複します。ほかの履歴も確認してください。` };
+      used.add(e.ball);
+      result.push({ ...e, round: rack });
+      if (e.ball === '9') { rack++; used.clear(); }
+    }
+    return { events: result, nextRound: rack };
+  }
+  function saveEdit() {
+    const d = editDraft;
+    if (!d) return;
+    const e = state.events.find(x => x.id === d.id);
+    if (!e) { editDraft = null; render(); return; }
+    const payments = Object.entries(d.points).filter(([from, points]) => from !== d.scorerId && Number(points) > 0)
+      .map(([from, points]) => ({ from, to: d.scorerId, points: Number(points) }));
+    const revised = state.events.map(x => x.id === d.id ? { ...x, scorerId: d.scorerId, ball: d.ball, pocket: d.pocket, payments,
+      participants: [...d.participants], legacy: d.legacy, handicapAtPlay: d.handicapAtPlay || null } : x);
+    const normalized = normalizedRounds(revised);
+    if (normalized.error) { toast(normalized.error); return; }
+    state.events = normalized.events;
+    state.round = normalized.nextRound;
+    editDraft = null;
+    render(); toast('得点とラック数を修正しました');
+  }
+  function deleteEdited() {
+    if (!editDraft || !confirm('この球の記録を削除しますか？得点とラック数も再計算します。')) return;
+    const normalized = normalizedRounds(state.events.filter(e => e.id !== editDraft.id));
+    if (normalized.error) { toast(normalized.error); return; }
+    state.events = normalized.events;
+    state.round = normalized.nextRound;
+    editDraft = null;
+    render(); toast('記録を削除し、収支を更新しました');
+  }
+  function finish() {
+    if (state.ended || !confirm('対戦を終了しますか？点数と履歴は保存したままになります。')) return;
+    state.ended = true;
+    state.view = 'all';
+    render();
+    toast('対戦を終了しました。最終収支を確認できます');
+  }
+  function resume() { if (!state.ended) return; state.ended = false; render(); toast('対戦を再開しました'); }
+  function newSession() {
+    if (!state.ended || !confirm('新しい対戦を開始すると現在の得点と履歴が消えます。必要なら先にCSV保存してください。開始しますか？')) return;
+    state.events = []; state.round = 1; state.nextId = 1; state.ended = false; state.tab = 'score'; state.view = 'all';
+    render(); toast('新しい対戦を開始しました');
+  }
+  function resetScores() {
+    if (!confirm('すべての球・得点履歴を消去しますか？参加者とハンデ設定は残ります。')) return;
+    state.events = []; state.round = 1; state.nextId = 1; state.ended = false; state.view = 'all'; state.tab = 'score';
+    render(); toast('得点履歴を消去しました');
+  }
+  function exportCsv() {
+    const rows = [['ラック', '日時', '入れた人', '球', 'ポケット', '点数を払う人', '点数']];
+    for (const e of state.events) {
+      if (!e.payments.length) rows.push([e.round, e.at, nameOf(e.scorerId), e.ball, e.pocket === 'side' ? 'サイド' : 'コーナー', '', 0]);
+      else for (const p of e.payments) rows.push([e.round, e.at, nameOf(e.scorerId), e.ball, e.pocket === 'side' ? 'サイド' : 'コーナー', nameOf(p.from), p.points]);
+    }
+    const csv = '\ufeff' + rows.map(row => row.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = '玉勘定ジャパン_' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('CSVを保存しました');
+  }
+  document.addEventListener('click', event => {
+    const el = event.target.closest('[data-action]');
+    if (!el || el.disabled) return;
+    const action = el.dataset.action;
+    if (action === 'edit') { openEdit(Number(el.dataset.id)); return; }
+    if (action === 'edit-save') { saveEdit(); return; }
+    if (action === 'edit-cancel') { editDraft = null; render(); return; }
+    if (action === 'edit-delete') { deleteEdited(); return; }
+    if (editDraft) return;
+    if (action === 'tab') { state.tab = el.dataset.value; render(); }
+    else if (action === 'select') { state.selected = el.dataset.id; render(); }
+    else if (action === 'score') recordScore(el.dataset.ball, el.dataset.pocket);
+    else if (action === 'toggle-player') togglePlayer(el.dataset.id);
+    else if (action === 'add-player') addPlayer();
+    else if (action === 'view') { state.view = el.dataset.value; render(); }
+    else if (action === 'undo') undo();
+    else if (action === 'finish') finish();
+    else if (action === 'resume') resume();
+    else if (action === 'new-session') newSession();
+    else if (action === 'reset') resetScores();
+    else if (action === 'export') exportCsv();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && editDraft) { editDraft = null; render(); } });
+  document.addEventListener('change', event => {
+    const el = event.target;
+    if (editDraft && el.matches('[data-edit-field]')) {
+      editDraft[el.dataset.editField] = el.value;
+      editAutoPoints();
+      document.getElementById('edit-layer').innerHTML = editDialog();
+      return;
+    }
+    if (editDraft && el.matches('input[data-edit-payer]')) {
+      const value = Number(el.value);
+      if (!Number.isInteger(value) || value < 0 || value > 99) { el.value = String(editDraft.points[el.dataset.editPayer] || 0); toast('点数は0〜99の整数にしてください'); return; }
+      editDraft.points[el.dataset.editPayer] = value;
+      document.getElementById('edit-layer').querySelector('.edit-total strong').textContent = '+' + Object.values(editDraft.points).reduce((a,b) => a + Number(b || 0), 0) + '点';
+      return;
+    }
+    if (editDraft) return;
+    if (el.matches('input[data-player-id]')) {
+      const p = findPlayer(el.dataset.playerId);
+      if (p && !state.ended) { p.name = el.value.trim() || p.name; render(); }
+    } else if (el.matches('select[data-hscorer]') && !state.ended) {
+      const { hscorer, hpayer, hball } = el.dataset;
+      state.handicap[hscorer] ??= {};
+      state.handicap[hscorer][hpayer] ??= {};
+      state.handicap[hscorer][hpayer][hball] = el.value;
+      render();
+    }
+  });
+  render();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+})();
+
+</script>
+</body>
+</html>
